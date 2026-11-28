@@ -1,0 +1,1495 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#14532d" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0c1a12" media="(prefers-color-scheme: dark)" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Food Tracker" />
+    <meta name="description" content="Log meals with a photo, track calories and macros against your own daily targets, and log weight and activity. Your entries stay in your own browser." />
+    <link rel="icon" href="data:," />
+    <title>Food Tracker</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f4f6f3;
+        --surface: #ffffff;
+        --surface-2: #eef2ec;
+        --ink: #17251b;
+        --ink-2: #43544a;
+        --ink-3: #6b7d70;
+        --line: #d9e2d8;
+        --green: #1c7a3f;
+        --green-deep: #14532d;
+        --green-soft: #dcefe0;
+        --amber: #b45309;
+        --amber-soft: #fdeeda;
+        --red: #b3261e;
+        --red-soft: #fbe9e7;
+        --track: #e3eae2;
+        --shadow: 0 1px 2px rgba(20, 40, 25, .06), 0 6px 18px rgba(20, 40, 25, .05);
+        --radius: 14px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0c120e;
+          --surface: #16211a;
+          --surface-2: #1d2b21;
+          --ink: #e8f0e9;
+          --ink-2: #b3c4b7;
+          --ink-3: #84977f;
+          --line: #2a3a2f;
+          --green: #4cc273;
+          --green-deep: #7ed79b;
+          --green-soft: #1e3626;
+          --amber: #f0a44a;
+          --amber-soft: #3a2a12;
+          --red: #f08a84;
+          --red-soft: #3d1d1a;
+          --track: #26352b;
+          --shadow: 0 1px 2px rgba(0,0,0,.4), 0 6px 18px rgba(0,0,0,.25);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        line-height: 1.45;
+        padding-bottom: env(safe-area-inset-bottom);
+      }
+      button, [role="button"], select, summary,
+      input:not([type="checkbox"], [type="radio"]) { min-height: 2.75rem; }
+      button { font: inherit; cursor: pointer; }
+      input, select, textarea { font: inherit; color: var(--ink); }
+      :focus-visible { outline: 3px solid var(--green); outline-offset: 2px; border-radius: 6px; }
+
+      .wrap { max-width: 680px; margin: 0 auto; padding: 0 16px 48px; }
+
+      /* ---------- Header / date nav ---------- */
+      header.top { padding: 22px 0 6px; }
+      header.top h1 { font-size: 1.75rem; line-height: 1.15; margin: 0 0 4px; letter-spacing: -.01em; }
+      header.top p.sub { margin: 0; color: var(--ink-2); font-size: .95rem; max-width: 52ch; }
+      .datenav {
+        display: flex; align-items: center; gap: 8px; margin: 18px 0 14px;
+      }
+      .datenav .arrow {
+        flex: 0 0 auto; width: 44px; height: 44px; border-radius: 50%;
+        border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+        font-size: 1.25rem; line-height: 1; display: grid; place-items: center;
+      }
+      .datenav .daylabel { flex: 1 1 auto; text-align: center; }
+      .datenav .daylabel strong { display: block; font-size: 1.08rem; }
+      .datenav .daylabel span { color: var(--ink-3); font-size: .85rem; }
+      .todaybtn {
+        border: 1px solid var(--line); background: var(--surface); color: var(--green-deep);
+        border-radius: 999px; padding: 0 16px; font-weight: 600; font-size: .9rem;
+      }
+      .todaybtn[hidden] { display: none; }
+
+      /* ---------- Cards ---------- */
+      section.card {
+        background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+        box-shadow: var(--shadow); padding: 18px; margin: 14px 0;
+      }
+      section.card > h2 { font-size: 1.12rem; margin: 0 0 4px; letter-spacing: -.01em; }
+      section.card > p.hint { margin: 0 0 12px; color: var(--ink-2); font-size: .9rem; }
+      .cardhead { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+      .cardhead h2 { font-size: 1.12rem; margin: 0; }
+
+      /* ---------- Summary ---------- */
+      .calrow { display: flex; align-items: flex-end; gap: 14px; flex-wrap: wrap; margin-top: 6px; }
+      .calbig { font-size: 2.6rem; font-weight: 800; line-height: 1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+      .calbig small { font-size: 1rem; font-weight: 600; color: var(--ink-3); letter-spacing: 0; }
+      .calmeta { color: var(--ink-2); font-size: .92rem; padding-bottom: 4px; }
+      .calmeta strong { color: var(--ink); font-variant-numeric: tabular-nums; }
+      .calmeta .over { color: var(--red); font-weight: 700; }
+      .bar { height: 12px; border-radius: 999px; background: var(--track); overflow: hidden; margin: 12px 0 4px; }
+      .bar > div { height: 100%; border-radius: 999px; background: var(--green); width: 0%; transition: width .3s ease; }
+      .bar > div.over { background: var(--red); }
+      .netline { display: flex; gap: 16px; flex-wrap: wrap; font-size: .9rem; color: var(--ink-2); margin-top: 8px; }
+      .netline b { color: var(--ink); font-variant-numeric: tabular-nums; }
+
+      .macros { margin-top: 16px; display: grid; gap: 12px; }
+      .macro .mrow { display: flex; justify-content: space-between; align-items: baseline; font-size: .92rem; }
+      .macro .mrow .mname { font-weight: 600; }
+      .macro .mrow .mval { color: var(--ink-2); font-variant-numeric: tabular-nums; }
+      .macro .mrow .mval .over { color: var(--red); font-weight: 700; }
+      .macro .bar { height: 8px; margin: 5px 0 0; }
+
+      /* ---------- Meals ---------- */
+      .addbtn {
+        width: 100%; border: none; border-radius: 12px; background: var(--green-deep);
+        color: #fff; font-weight: 700; font-size: 1rem; padding: 0 16px;
+      }
+      @media (prefers-color-scheme: dark) { .addbtn { color: #0c1a12; background: var(--green); } }
+      .meallist { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 12px; }
+      .meal {
+        display: flex; gap: 12px; border: 1px solid var(--line); border-radius: 12px;
+        padding: 12px; background: var(--surface);
+      }
+      .meal img.thumb {
+        width: 72px; height: 72px; flex: 0 0 72px; object-fit: cover; border-radius: 10px; background: var(--surface-2);
+      }
+      .meal .mbody { flex: 1 1 auto; min-width: 0; }
+      .meal .mtop { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+      .meal .mname2 { font-weight: 700; overflow-wrap: anywhere; }
+      .meal .mkcal { font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }
+      .meal .mslot { color: var(--ink-3); font-size: .82rem; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+      .meal .mdetail { color: var(--ink-2); font-size: .86rem; margin-top: 3px; font-variant-numeric: tabular-nums; }
+      .meal .mnote { color: var(--ink-2); font-size: .86rem; margin-top: 3px; overflow-wrap: anywhere; }
+      .stars { color: var(--amber); font-weight: 700; font-size: .88rem; white-space: nowrap; }
+      .meal .mactions { display: flex; gap: 8px; margin-top: 8px; }
+      .mini {
+        border: 1px solid var(--line); background: var(--surface-2); color: var(--ink);
+        border-radius: 8px; padding: 0 14px; font-size: .88rem; font-weight: 600; min-height: 2.5rem;
+      }
+      .mini.danger { color: var(--red); }
+      .empty {
+        border: 1.5px dashed var(--line); border-radius: 12px; padding: 22px 16px;
+        text-align: center; color: var(--ink-2); margin-top: 14px;
+      }
+      .empty strong { display: block; color: var(--ink); font-size: 1rem; margin-bottom: 2px; }
+
+      /* ---------- Forms ---------- */
+      form.grid { display: grid; gap: 12px; margin-top: 14px; }
+      form.grid[hidden] { display: none; }
+      .field label { display: block; font-size: .86rem; font-weight: 600; margin-bottom: 5px; }
+      .field label .opt { color: var(--ink-3); font-weight: 500; }
+      .field input[type="text"], .field input[type="number"], .field select, .field textarea {
+        width: 100%; border: 1px solid var(--line); border-radius: 10px; background: var(--surface);
+        padding: 10px 12px; min-height: 2.75rem;
+      }
+      .field textarea { min-height: 3.2rem; resize: vertical; }
+      .numgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+      @media (min-width: 560px) { .numgrid { grid-template-columns: repeat(4, 1fr); } .numgrid.wide { grid-template-columns: repeat(3, 1fr); } }
+      .photoarea { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+      .photoarea img.preview { width: 84px; height: 84px; object-fit: cover; border-radius: 10px; border: 1px solid var(--line); }
+      .photoarea img.preview[hidden] { display: none; }
+      .photobtn {
+        display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line);
+        background: var(--surface-2); border-radius: 10px; padding: 0 16px; min-height: 2.75rem;
+        font-weight: 600; cursor: pointer;
+      }
+      .photobtn input { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+      .removephoto { border: none; background: none; color: var(--red); font-weight: 600; padding: 0 8px; }
+      .removephoto[hidden] { display: none; }
+      .rating { display: flex; gap: 6px; flex-wrap: wrap; }
+      .rating button {
+        width: 40px; height: 44px; border-radius: 10px; border: 1px solid var(--line);
+        background: var(--surface); font-weight: 700; font-variant-numeric: tabular-nums;
+      }
+      .rating button[aria-pressed="true"] { background: var(--amber); border-color: var(--amber); color: #fff; }
+      .formactions { display: flex; gap: 10px; flex-wrap: wrap; }
+      .savebtn {
+        flex: 1 1 160px; border: none; border-radius: 10px; background: var(--green-deep); color: #fff; font-weight: 700;
+      }
+      @media (prefers-color-scheme: dark) { .savebtn { color: #0c1a12; background: var(--green); } }
+      .cancelbtn { border: 1px solid var(--line); background: var(--surface); border-radius: 10px; padding: 0 18px; font-weight: 600; }
+
+      .inline2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+      .inline-save { display: flex; gap: 10px; align-items: end; flex-wrap: wrap; }
+      .inline-save .field { flex: 1 1 130px; }
+      .inline-save .savebtn { flex: 0 1 130px; }
+
+      /* ---------- Week view ---------- */
+      .week { display: grid; gap: 8px; margin-top: 12px; }
+      .dayrow {
+        display: grid; grid-template-columns: 86px 1fr auto; gap: 12px; align-items: center;
+        width: 100%; text-align: left; border: 1px solid var(--line); background: var(--surface);
+        border-radius: 10px; padding: 10px 12px; color: var(--ink); min-height: 3.4rem;
+      }
+      .dayrow.sel { border-color: var(--green); box-shadow: inset 0 0 0 1px var(--green); }
+      .dayrow .dname { font-weight: 700; font-size: .92rem; }
+      .dayrow .dname span { display: block; font-weight: 500; color: var(--ink-3); font-size: .8rem; }
+      .dayrow .dbar { height: 8px; border-radius: 999px; background: var(--track); overflow: hidden; }
+      .dayrow .dbar > div { height: 100%; background: var(--green); border-radius: 999px; }
+      .dayrow .dbar > div.over { background: var(--red); }
+      .dayrow .dkcal { font-weight: 700; font-variant-numeric: tabular-nums; font-size: .92rem; white-space: nowrap; }
+      .dayrow .dkcal span { display: block; font-weight: 500; color: var(--ink-3); font-size: .78rem; text-align: right; }
+      .weekavg { color: var(--ink-2); font-size: .9rem; margin-top: 10px; }
+      .weekavg b { color: var(--ink); }
+
+      .wlist { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 6px; font-size: .92rem; }
+      .wlist li { display: flex; justify-content: space-between; border-bottom: 1px solid var(--line); padding: 6px 0; font-variant-numeric: tabular-nums; }
+      .wlist li:last-child { border-bottom: none; }
+      .wlist .wd { color: var(--ink-2); }
+      svg.spark { width: 100%; height: 64px; display: block; margin-top: 10px; }
+
+      details.more { margin-top: 6px; }
+      details.more summary { font-weight: 700; cursor: pointer; padding: 6px 0; min-height: 2.75rem; display: flex; align-items: center; }
+      details.more .inner { padding-top: 6px; }
+      details.more p, details.more li { color: var(--ink-2); font-size: .93rem; }
+      details.more ol { padding-left: 20px; margin: 6px 0; }
+      details.more li { margin: 4px 0; }
+
+      .dangerzone { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 14px; }
+      .dangerbtn { border: 1px solid var(--red); color: var(--red); background: var(--surface); border-radius: 10px; padding: 0 16px; font-weight: 700; }
+      .dangerbtn.armed { background: var(--red); color: #fff; }
+
+      /* ---------- Tracker stats ---------- */
+      .statsgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+      @media (min-width: 560px) { .statsgrid { grid-template-columns: repeat(4, 1fr); } }
+      .stat { background: var(--surface-2); border-radius: 10px; padding: 14px 10px; text-align: center; }
+      .statnum { display: block; font-size: 1.55rem; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+      .statlabel { display: block; margin-top: 3px; font-size: .8rem; color: var(--ink-2); font-weight: 600; }
+
+      /* ---------- Today activity table ---------- */
+      .daytable { width: 100%; border-collapse: collapse; margin-top: 16px; font-size: .88rem; font-variant-numeric: tabular-nums; }
+      .daytable caption { text-align: left; font-weight: 700; font-size: .95rem; padding: 0 0 8px; color: var(--ink); }
+      .daytable th, .daytable td { padding: 7px 4px; border-bottom: 1px solid var(--line); text-align: right; }
+      .daytable th:first-child, .daytable td:first-child { text-align: left; padding-left: 2px; }
+      .daytable th:last-child, .daytable td:last-child { padding-right: 2px; }
+      .daytable thead th { color: var(--ink-2); font-size: .78rem; font-weight: 700; border-bottom: 1px solid var(--line); }
+      .daytable tbody tr:last-child td { border-bottom: none; }
+      .daytable tr.istoday td { font-weight: 700; }
+      .daytable td .todaytag { display: inline-block; font-size: .72rem; font-weight: 700; color: var(--green-deep); background: var(--green-soft); border-radius: 999px; padding: 1px 7px; margin-left: 6px; vertical-align: 1px; }
+
+      /* ---------- Photo AI + ad slot ---------- */
+      .aibox { border:1px solid var(--line); background:var(--surface-2); border-radius:12px; padding:14px; }
+      .aibox p { margin:0 0 10px; font-size:.92rem; color:var(--ink-2); }
+      .aibox p strong { color:var(--ink); }
+      .aibtn { width:100%; border:none; border-radius:10px; background:var(--ink); color:var(--bg); font-weight:700; padding:0 14px; }
+      .aibtn:disabled { opacity:.45; cursor:not-allowed; }
+      .aistatus { font-size:.88rem; margin-top:8px; color:var(--ink-2); min-height:1.2em; }
+      .aistatus.ok { color:var(--green-deep); font-weight:600; }
+      .aistatus.err { color:var(--red); font-weight:600; }
+      .adslot { margin-top:12px; border:1.5px dashed var(--line); border-radius:12px; background:var(--surface); padding:10px; text-align:center; }
+      .adslot[hidden]{display:none;}
+      .adslot .adlabel { font-size:.68rem; letter-spacing:.12em; text-transform:uppercase; color:var(--ink-3); font-weight:700; }
+      .adslot .adbody { min-height:90px; display:grid; place-items:center; color:var(--ink-2); font-size:.9rem; padding:10px; }
+      .endpointrow { display:flex; gap:8px; flex-wrap:wrap; }
+      .endpointrow input { flex:1 1 220px; border:1px solid var(--line); border-radius:10px; padding:10px 12px; background:var(--surface); width:100%; }
+      pre.code { background:var(--ink); color:#e8f0e9; padding:14px; border-radius:10px; overflow:auto; font-size:.78rem; line-height:1.5; white-space:pre-wrap; word-break:break-word; }
+      @media (prefers-color-scheme: dark){ pre.code{ background:#000; } }
+      .calcgrid { display:grid; gap:14px; margin-top:12px; }
+      .calcgrid label { font-weight:600; font-size:.92rem; display:flex; justify-content:space-between; }
+      .calcgrid label output { font-variant-numeric:tabular-nums; color:var(--green-deep); }
+      .calcgrid input[type="range"]{ width:100%; accent-color:var(--green); min-height:2rem; }
+      .calcresults { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:6px; }
+      @media(min-width:560px){ .calcresults{grid-template-columns:repeat(4,1fr);} }
+      .costtable { width:100%; border-collapse:collapse; margin-top:14px; font-size:.9rem; font-variant-numeric:tabular-nums; }
+      .costtable th,.costtable td{ padding:8px 6px; border-bottom:1px solid var(--line); text-align:right; }
+      .costtable th:first-child,.costtable td:first-child{ text-align:left; }
+      .costtable thead th{ color:var(--ink-2); font-size:.8rem; }
+      footer.note { color: var(--ink-3); font-size: .85rem; text-align: center; margin-top: 26px; }
+
+      #toast {
+        position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translateX(-50%) translateY(20px);
+        background: var(--green-deep); color: #fff; padding: 12px 20px; border-radius: 999px; font-weight: 600;
+        opacity: 0; pointer-events: none; transition: opacity .25s ease, transform .25s ease; z-index: 50;
+        max-width: calc(100vw - 32px); text-align: center; box-shadow: var(--shadow);
+      }
+      @media (prefers-color-scheme: dark) { #toast { background: var(--green); color: #0c1a12; } }
+      #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+      @media (prefers-reduced-motion: reduce) {
+        .bar > div, #toast { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="top">
+        <h1>Food Tracker</h1>
+        <p class="sub">Snap a photo of your meal — with the serverless AI step connected, the photo fills in the macros for you to check and save. No account, your log stays on your device.</p>
+      </header>
+
+      <nav class="datenav" aria-label="Choose a day">
+        <button class="arrow" id="prevDay" type="button" aria-label="Previous day">‹</button>
+        <div class="daylabel">
+          <strong id="dayName">Today</strong>
+          <span id="dayDate"></span>
+        </div>
+        <button class="todaybtn" id="todayBtn" type="button" hidden>Back to today</button>
+        <button class="arrow" id="nextDay" type="button" aria-label="Next day">›</button>
+      </nav>
+
+      <!-- Daily summary -->
+      <section class="card" aria-labelledby="sumH">
+        <h2 id="sumH">Daily totals</h2>
+        <div class="calrow">
+          <div class="calbig"><span id="calEaten">0</span> <small>cal eaten</small></div>
+          <div class="calmeta" id="calMeta"></div>
+        </div>
+        <div class="bar" role="img" aria-label="Calories progress bar"><div id="calBar"></div></div>
+        <div class="netline">
+          <span>Burned: <b id="calBurned">0</b> cal</span>
+          <span>Net: <b id="calNet">0</b> cal</span>
+          <span>Steps: <b id="stepsOut">0</b></span>
+        </div>
+        <div class="macros" id="macroList"></div>
+      </section>
+
+      <!-- Meals -->
+      <section class="card" aria-labelledby="mealsH">
+        <div class="cardhead">
+          <h2 id="mealsH">Meals</h2>
+          <span class="hint" id="mealCount" style="color:var(--ink-3);font-size:.88rem;"></span>
+        </div>
+        <div id="mealEmpty" class="empty">
+          <strong>Nothing logged for this day yet</strong>
+          Add your first meal below — a photo is optional, the numbers are what count.
+        </div>
+        <ul class="meallist" id="mealList"></ul>
+
+        <form class="grid" id="mealForm" hidden novalidate>
+          <div class="field">
+            <label>Photo <span class="opt">(optional — take one or pick from your library)</span></label>
+            <div class="photoarea">
+              <img class="preview" id="photoPreview" alt="Meal photo preview" hidden />
+              <label class="photobtn">
+                <span aria-hidden="true">📷</span> Add a photo
+                <input type="file" id="photoInput" accept="image/*" />
+              </label>
+              <button type="button" class="removephoto" id="removePhoto" hidden>Remove photo</button>
+            </div>
+            <div class="aibox" style="margin-top:12px;">
+              <p><strong>Estimate macros from this photo</strong><br />Sends just this photo to your serverless helper, which asks the AI to guess calories, protein, carbs, fiber, fat, cholesterol and sodium. You review and fix the numbers before saving — the AI estimates, it doesn't decide.</p>
+              <button type="button" class="aibtn" id="aiEstimateBtn" disabled>Estimate macros from photo</button>
+              <div class="aistatus" id="aiStatus" role="status" aria-live="polite">Add a photo first, then tap Estimate.</div>
+            </div>
+            <!-- Ad slot: shows after a photo is added. After AdSense approval, replace the .adbody contents with your <ins class="adsbygoogle"> unit. -->
+            <div class="adslot" id="adSlot" hidden>
+              <div class="adlabel">Advertisement</div>
+              <div class="adbody" id="adBody">Ad space — this is where the AdSense unit appears after a photo upload, once the account is approved. One ad here is what offsets the photo AI cost.</div>
+            </div>
+          </div>
+          <div class="field">
+            <label for="fName">Meal name</label>
+            <input type="text" id="fName" placeholder="e.g. Grilled chicken sandwich" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="fSlot">Meal</label>
+            <select id="fSlot">
+              <option>Breakfast</option>
+              <option>Lunch</option>
+              <option>Dinner</option>
+              <option>Snack</option>
+            </select>
+          </div>
+          <div class="numgrid">
+            <div class="field">
+              <label for="fCal">Calories</label>
+              <input type="number" id="fCal" inputmode="numeric" min="0" step="1" placeholder="0" />
+            </div>
+            <div class="field">
+              <label for="fProtein">Protein (g)</label>
+              <input type="number" id="fProtein" inputmode="decimal" min="0" step="any" placeholder="0" />
+            </div>
+            <div class="field">
+              <label for="fCarbs">Carbs (g)</label>
+              <input type="number" id="fCarbs" inputmode="decimal" min="0" step="any" placeholder="0" />
+            </div>
+            <div class="field">
+              <label for="fFiber">Fiber (g)</label>
+              <input type="number" id="fFiber" inputmode="decimal" min="0" step="any" placeholder="0" />
+            </div>
+            <div class="field">
+              <label for="fFat">Fat (g)</label>
+              <input type="number" id="fFat" inputmode="decimal" min="0" step="any" placeholder="0" />
+            </div>
+            <div class="field">
+              <label for="fChol">Cholesterol (mg)</label>
+              <input type="number" id="fChol" inputmode="numeric" min="0" step="1" placeholder="0" />
+            </div>
+            <div class="field">
+              <label for="fSodium">Sodium (mg)</label>
+              <input type="number" id="fSodium" inputmode="numeric" min="0" step="1" placeholder="0" />
+            </div>
+          </div>
+          <div class="field">
+            <label>How was it? <span class="opt">(optional, 1–10)</span></label>
+            <div class="rating" id="ratingRow" role="group" aria-label="Meal rating from 1 to 10"></div>
+          </div>
+          <div class="field">
+            <label for="fNote">Note <span class="opt">(optional)</span></label>
+            <textarea id="fNote" placeholder="e.g. Ate about three-quarters of it"></textarea>
+          </div>
+          <div class="formactions">
+            <button type="submit" class="savebtn" id="mealSaveBtn">Save meal</button>
+            <button type="button" class="cancelbtn" id="mealCancelBtn">Cancel</button>
+          </div>
+        </form>
+        <div style="margin-top:14px;">
+          <button class="addbtn" id="addMealBtn" type="button">+ Add a meal</button>
+        </div>
+      </section>
+
+      <!-- Activity -->
+      <section class="card" aria-labelledby="actH">
+        <h2 id="actH">Activity</h2>
+        <p class="hint">Steps and calories burned for this day.</p>
+        <div class="inline2">
+          <div class="field">
+            <label for="aSteps">Steps</label>
+            <input type="number" id="aSteps" inputmode="numeric" min="0" step="1" placeholder="0" />
+          </div>
+          <div class="field">
+            <label for="aBurned">Calories burned</label>
+            <input type="number" id="aBurned" inputmode="numeric" min="0" step="1" placeholder="0" />
+          </div>
+        </div>
+        <div style="margin-top:12px;">
+          <button class="savebtn" id="activitySave" type="button" style="width:100%;">Save activity</button>
+        </div>
+      </section>
+
+      <!-- Weight -->
+      <section class="card" aria-labelledby="weightH">
+        <h2 id="weightH">Weight</h2>
+        <p class="hint">Log your weight for this day. It shows up in your recent history below.</p>
+        <div class="inline-save">
+          <div class="field">
+            <label for="wInput">Weight (lb)</label>
+            <input type="number" id="wInput" inputmode="decimal" min="0" step="0.1" placeholder="e.g. 150.0" />
+          </div>
+          <button class="savebtn" id="weightSave" type="button">Save weight</button>
+        </div>
+        <svg class="spark" id="weightSpark" viewBox="0 0 300 64" preserveAspectRatio="none" hidden aria-hidden="true"></svg>
+        <ul class="wlist" id="weightList"></ul>
+        <p class="hint" id="weightEmpty" style="margin-top:10px;">No weights logged yet.</p>
+      </section>
+
+      <!-- 7-day view -->
+      <section class="card" aria-labelledby="weekH">
+        <h2 id="weekH">Last 7 days</h2>
+        <p class="hint">Tap a day to open it. Bars show calories eaten against your calorie target.</p>
+        <div class="week" id="weekList"></div>
+        <p class="weekavg" id="weekAvg"></p>
+      </section>
+
+      <!-- Targets -->
+      <section class="card" aria-labelledby="targetsH">
+        <details class="more" id="targetsDetails">
+          <summary>Daily targets — tap to edit</summary>
+          <div class="inner">
+            <p>These are the goals your daily totals are measured against. Cholesterol and sodium are daily limits — staying under counts as on target.</p>
+            <form class="grid" id="targetsForm">
+              <div class="numgrid wide">
+                <div class="field">
+                  <label for="tCal">Calories</label>
+                  <input type="number" id="tCal" inputmode="numeric" min="0" step="1" />
+                </div>
+                <div class="field">
+                  <label for="tProtein">Protein (g)</label>
+                  <input type="number" id="tProtein" inputmode="decimal" min="0" step="any" />
+                </div>
+                <div class="field">
+                  <label for="tCarbs">Carbs (g)</label>
+                  <input type="number" id="tCarbs" inputmode="decimal" min="0" step="any" />
+                </div>
+                <div class="field">
+                  <label for="tFiber">Fiber (g)</label>
+                  <input type="number" id="tFiber" inputmode="decimal" min="0" step="any" />
+                </div>
+                <div class="field">
+                  <label for="tFat">Fat (g)</label>
+                  <input type="number" id="tFat" inputmode="decimal" min="0" step="any" />
+                </div>
+                <div class="field">
+                  <label for="tChol">Cholesterol limit (mg)</label>
+                  <input type="number" id="tChol" inputmode="numeric" min="0" step="1" />
+                </div>
+                <div class="field">
+                  <label for="tSodium">Sodium limit (mg)</label>
+                  <input type="number" id="tSodium" inputmode="numeric" min="0" step="1" />
+                </div>
+              </div>
+              <div class="formactions">
+                <button type="submit" class="savebtn">Save targets</button>
+                <button type="button" class="cancelbtn" id="targetsReset">Reset to defaults</button>
+              </div>
+            </form>
+          </div>
+        </details>
+
+        <details class="more">
+          <summary>Add this tracker to your home screen</summary>
+          <div class="inner">
+            <p><strong>iPhone (Safari):</strong></p>
+            <ol>
+              <li>Tap the Share button at the bottom of Safari.</li>
+              <li>Scroll down and tap <em>Add to Home Screen</em>.</li>
+              <li>Tap <em>Add</em> — the tracker now opens like an app.</li>
+            </ol>
+            <p><strong>Android (Chrome):</strong></p>
+            <ol>
+              <li>Tap the ⋮ menu in the top corner.</li>
+              <li>Tap <em>Add to Home screen</em> (or <em>Install app</em>).</li>
+              <li>Confirm — the tracker gets its own icon.</li>
+            </ol>
+          </div>
+        </details>
+
+        <div class="dangerzone">
+          <p class="hint" style="margin-bottom:10px;">Everything you log is stored only in this browser, on this device. Clearing it removes all your meals, weights, activity, and targets from this browser for good.</p>
+          <button class="dangerbtn" id="clearBtn" type="button">Clear all my data</button>
+        </div>
+      </section>
+
+      <!-- Serverless photo AI setup -->
+      <section class="card" aria-labelledby="setupH">
+        <h2 id="setupH">Photo AI — serverless setup</h2>
+        <p class="hint">The public page itself can't hold an AI key safely, so photos go through one tiny serverless function. It keeps the key secret, forwards the photo to the AI, and returns the numbers. Your meal log still stays on each person's device.</p>
+        <div class="field">
+          <label for="aiEndpoint">Your serverless helper URL</label>
+          <div class="endpointrow">
+            <input type="url" id="aiEndpoint" placeholder="https://your-project.vercel.app/api/estimate" autocomplete="off" />
+            <button type="button" class="mini" id="aiEndpointSave" style="min-height:2.75rem;">Save URL</button>
+          </div>
+          <p class="hint" id="aiEndpointStatus" style="margin-top:8px;">Not connected yet — until you paste a URL here, the Estimate button will remind you to finish setup and you type numbers by hand.</p>
+        </div>
+        <details class="more">
+          <summary>The longer setup — do it once (about 15 minutes)</summary>
+          <div class="inner">
+            <ol>
+              <li><strong>Get a free AI key:</strong> Go to Google AI Studio, sign in, and create an API key for Gemini. Keep it secret — never paste it into this page.</li>
+              <li><strong>Create a free Vercel project:</strong> At vercel.com, create a project from a new empty repo. Add one file: <em>api/estimate.js</em> using the code below.</li>
+              <li><strong>Add the key as a secret:</strong> In Vercel → Settings → Environment Variables, add <em>GEMINI_API_KEY</em> with your key. Deploy.</li>
+              <li><strong>Connect it here:</strong> Copy your function URL (it ends in <em>/api/estimate</em>), paste it in the box above, and tap Save URL. Now the Estimate button in the meal form works for everyone who opens this public link — they never see the key.</li>
+              <li><strong>Alternatives:</strong> The same function works on Netlify Functions or Cloudflare Workers with only the export line changed. Vercel is shown because its free tier needs no card to start.</li>
+            </ol>
+            <p><strong>Function code — <em>api/estimate.js</em> (Vercel):</strong></p>
+            <pre class="code">// Receives { image: "data:image/jpeg;base64,..." }
+// Returns { name, cal, protein, carbs, fiber, fat, chol, sodium }
+export default async function handler(req, res) {
+  if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' });
+  const key = process.env.GEMINI_API_KEY;
+  if (!key) return res.status(500).json({ error: 'Missing GEMINI_API_KEY' });
+  const image = (req.body &amp;&amp; req.body.image) || '';
+  const m = image.match(/^data:(image\/\w+);base64,(.+)$/);
+  if (!m) return res.status(400).json({ error: 'Send a base64 image' });
+  const prompt = 'Estimate nutrition for the meal in this photo. Reply ONLY with JSON: {"name":"short meal name","cal":0,"protein":0,"carbs":0,"fiber":0,"fat":0,"chol":0,"sodium":0} — grams for protein/carbs/fiber/fat, mg for chol/sodium.';
+  const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-lite:generateContent?key=' + key, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: m[1], data: m[2] } }] }] })
+  });
+  const j = await r.json();
+  const text = (((j.candidates || [])[0] || {}).content || {}).parts?.[0]?.text || '{}';
+  try { return res.status(200).json(JSON.parse(text.replace(/```json|```/g, '').trim())); }
+  catch { return res.status(502).json({ error: 'AI returned unreadable result' }); }
+}</pre>
+            <p>Privacy note: when someone uses Estimate, that one photo leaves their phone and goes to the AI service to be looked at. Meals saved without using Estimate never leave the device.</p>
+          </div>
+        </details>
+      </section>
+
+      <!-- Costs, ads, break-even -->
+      <section class="card" aria-labelledby="moneyH">
+        <h2 id="moneyH">What it costs, and when ads cover it</h2>
+        <p class="hint">Plain-English math using the rates checked for this build: the good AI model gives roughly <strong>20 free photos a day</strong>, the lighter model roughly <strong>500 free a day</strong>. After free, AI costs about <strong>$2 per 1,000 photos</strong>. One AdSense ad shown after each upload earns roughly <strong>$2–$3 per 1,000 views</strong> — so ads and AI cost roughly cancel out.</p>
+
+        <h3 style="margin:16px 0 4px;font-size:1rem;">How many people before it costs money?</h3>
+        <p style="color:var(--ink-2);font-size:.93rem;margin:0;">At 3 photos a day per person (breakfast, lunch, dinner):</p>
+        <table class="costtable" aria-label="Free tier thresholds">
+          <thead><tr><th scope="col">Model</th><th scope="col">Free / day</th><th scope="col">People covered free</th></tr></thead>
+          <tbody>
+            <tr><td>Good model (better guesses)</td><td>~20 photos</td><td><strong>~7 people</strong></td></tr>
+            <tr><td>Lighter model (rougher guesses)</td><td>~500 photos</td><td><strong>~165 people</strong></td></tr>
+          </tbody>
+        </table>
+        <p style="color:var(--ink-2);font-size:.93rem;">So friends-and-family testing (under ~7 daily users on the good model) costs $0. You only start paying once you grow past the free line for whichever model your function uses.</p>
+
+        <h3 style="margin:18px 0 4px;font-size:1rem;">Try your own numbers</h3>
+        <div class="calcgrid">
+          <div>
+            <label for="calcUsers">People using it every day <output id="calcUsersOut">165</output></label>
+            <input type="range" id="calcUsers" min="1" max="1000" value="165" step="1" />
+          </div>
+          <div>
+            <label for="calcMeals">Photos per person, per day <output id="calcMealsOut">3</output></label>
+            <input type="range" id="calcMeals" min="1" max="5" value="3" step="1" />
+          </div>
+          <div class="calcresults" aria-live="polite">
+            <div class="stat"><span class="statnum" id="calcPhotos">—</span><span class="statlabel">Photos / month</span></div>
+            <div class="stat"><span class="statnum" id="calcCost">—</span><span class="statlabel">AI cost / month*</span></div>
+            <div class="stat"><span class="statnum" id="calcAds">—</span><span class="statlabel">Ad money / month</span></div>
+            <div class="stat"><span class="statnum" id="calcNet">—</span><span class="statlabel">Net / month</span></div>
+          </div>
+          <p class="hint" style="margin:0;">*AI cost here assumes every photo is paid ($2 / 1,000). If you're still inside the free tier, your real cost is $0 and the ad money is all profit — just slow profit. Ad money uses $2.50 per 1,000 views, the middle of the typical $2–$3 range, with one ad per photo.</p>
+        </div>
+
+        <table class="costtable" aria-label="Cost examples at paid rates">
+          <thead><tr><th scope="col">Daily users</th><th scope="col">Photos / mo</th><th scope="col">AI cost</th><th scope="col">Ad money</th><th scope="col">Net</th></tr></thead>
+          <tbody>
+            <tr><td>20 people</td><td>1,800</td><td>~$4</td><td>~$5</td><td>~+$1</td></tr>
+            <tr><td>100 people</td><td>9,000</td><td>~$18</td><td>~$23</td><td>~+$5</td></tr>
+            <tr><td>165 people</td><td>14,850</td><td>~$30</td><td>~$37</td><td><strong>~+$7 / mo</strong></td></tr>
+            <tr><td>500 people</td><td>45,000</td><td>~$90</td><td>~$113</td><td>~+$23</td></tr>
+          </tbody>
+        </table>
+        <p style="color:var(--ink-2);font-size:.93rem;"><strong>So what does 165 daily users actually make?</strong> About <strong>$37 a month in ad money, about $30 in AI cost, leaving roughly $7 a month profit</strong> at paid rates — or the full ~$37 if you're still on the lighter model's free tier. Break-even is basically automatic because one ad per photo earns slightly more than one photo costs. Real profit needs scale: around 500 daily users is ~$23/month net, and you'd need roughly 3,600 daily users for ~$50/week. The honest catch: Google doesn't pay until you reach <strong>$100</strong>, so at $7/month net pace the first payout takes over a year unless you grow.</p>
+
+        <details class="more">
+          <summary>How AdSense setup actually works</summary>
+          <div class="inner">
+            <ol>
+              <li><strong>Age rule first:</strong> You must be 18 to hold an AdSense account and get paid. Under 18, a parent or guardian applies in their name, with their bank and tax info — the account and the money are legally theirs.</li>
+              <li><strong>Apply:</strong> At google.com/adsense, your parent signs up with this site's public address. Google reviews the site — it needs real, useful content (this tracker qualifies better once people actually use it) — approval takes days to a few weeks and isn't guaranteed.</li>
+              <li><strong>Verify:</strong> Google mails a PIN to confirm the home address, and you verify identity before any payout.</li>
+              <li><strong>Place one ad unit:</strong> AdSense gives you a short code snippet. It goes in the dashed “Advertisement” box that appears after a photo upload in the meal form above — one ad per upload, not banners everywhere. That's deliberate: one clean ad keeps the tracker pleasant and roughly matches one AI cost per view.</li>
+              <li><strong>Get paid:</strong> Earnings collect in the account and pay out monthly only after the balance passes $100. Below that, it just accumulates.</li>
+            </ol>
+            <p>No ad code is live on this page yet — the dashed box is the placeholder where the approved unit goes, so nobody is shown fake ads or fake earnings.</p>
+          </div>
+        </details>
+
+        <details class="more">
+          <summary>Can you still track how many users you have?</summary>
+          <div class="inner">
+            <p><strong>Yes — two ways, and the serverless step doesn't break either.</strong></p>
+            <ol>
+              <li><strong>The counts already on this page</strong> (Tracker stats + Today, at the bottom) keep working exactly as now: anonymous totals for visitors, people who logged a meal, meals, and photos. The serverless function isn't involved — those counters just add +1.</li>
+              <li><strong>The serverless function itself counts photo estimates:</strong> every Estimate tap is one request in your Vercel dashboard (Deployments → Functions → logs / analytics), so you can see photo-AI uses per day even if someone estimates but doesn't save.</li>
+            </ol>
+            <p>What you still <em>can't</em> see — by design — is who anyone is, what they ate, or their photos. Counts, not people. If you later want per-day charts, Vercel Analytics or the same counter service can log one “ai_estimate” count per day the same way the Today table works.</p>
+          </div>
+        </details>
+      </section>
+
+      <!-- Tracker stats (anonymous aggregate counts via CounterAPI) -->
+      <section class="card" aria-labelledby="statsH">
+        <h2 id="statsH">Tracker stats</h2>
+        <p class="hint">Anonymous totals from everyone using this tracker — just counts, no names and no personal data.</p>
+        <div class="statsgrid">
+          <div class="stat"><span class="statnum" id="statVisits">—</span><span class="statlabel">Total visitors</span></div>
+          <div class="stat"><span class="statnum" id="statMeals">—</span><span class="statlabel">Meals logged</span></div>
+          <div class="stat"><span class="statnum" id="statPhotos">—</span><span class="statlabel">Photos uploaded</span></div>
+          <div class="stat"><span class="statnum" id="statInstagram">—</span><span class="statlabel">Visits from Instagram</span></div>
+        </div>
+        <p class="hint" id="statsStatus" style="margin-top:10px;margin-bottom:0;">Loading totals…</p>
+      </section>
+
+      <!-- Today activity (per-day counters via CounterAPI) -->
+      <section class="card" aria-labelledby="todayH">
+        <h2 id="todayH">Today</h2>
+        <p class="hint">What happened today across everyone using this tracker — <span id="todayDateLabel">today</span>. “Logged a meal” counts each person once, even if they logged several meals.</p>
+        <div class="statsgrid">
+          <div class="stat"><span class="statnum" id="todayVisits">—</span><span class="statlabel">Visited today</span></div>
+          <div class="stat"><span class="statnum" id="todayLoggers">—</span><span class="statlabel">Logged a meal today</span></div>
+          <div class="stat"><span class="statnum" id="todayMeals">—</span><span class="statlabel">Meals logged today</span></div>
+          <div class="stat"><span class="statnum" id="todayPhotos">—</span><span class="statlabel">Photos uploaded today</span></div>
+        </div>
+        <table class="daytable" aria-label="Activity for the last 7 days">
+          <caption>Last 7 days</caption>
+          <thead>
+            <tr><th scope="col">Day</th><th scope="col">Visited</th><th scope="col">Logged</th><th scope="col">Meals</th><th scope="col">Photos</th></tr>
+          </thead>
+          <tbody id="todayTableBody">
+            <tr><td colspan="5" style="text-align:left;color:var(--ink-2);">Loading…</td></tr>
+          </tbody>
+        </table>
+        <p class="hint" id="todayStatus" style="margin-top:10px;margin-bottom:0;">Loading today’s activity…</p>
+      </section>
+
+      <footer class="note">No account, no sign-up. Your log stays on this device — the only thing that ever leaves is a single photo, and only when you tap “Estimate macros from photo.”</footer>
+    </div>
+
+    <div id="toast" role="status" aria-live="polite"></div>
+
+    <script>
+      (function () {
+        'use strict';
+
+        /* ---------- Anonymous usage counters (CounterAPI) ----------
+           Aggregate counts only — no cookies, no personal data, nothing about
+           any individual visitor is sent: each call below is just "+1" or a
+           read of a shared total.
+           API format (docs.counterapi.dev, V2 — V1 was retired Aug 2026):
+             increment: GET https://api.counterapi.dev/v2/{workspace}/{counter}/up
+             read:      GET https://api.counterapi.dev/v2/{workspace}/{counter}
+           The workspace slug below is the namespace the counters live under. */
+        var COUNTER_NS = 'tucks-food-tracker';
+        var COUNTER_BASE = 'https://api.counterapi.dev/v2/' + COUNTER_NS + '/';
+        function counterHit(name) {
+          try {
+            fetch(COUNTER_BASE + encodeURIComponent(name) + '/up', { method: 'GET', keepalive: true })
+              .then(function () {}, function () {});
+          } catch (e) { /* silent — tracking never blocks the tracker */ }
+        }
+        function counterValue(data) {
+          // V2 wraps the counter in { data: { up_count, down_count, ... } };
+          // the current value is ups minus downs. Older/flat shapes handled too.
+          if (!data || typeof data !== 'object') return null;
+          var d = (data.data && typeof data.data === 'object') ? data.data : data;
+          if (typeof d.count === 'number') return d.count;
+          if (typeof d.up_count === 'number') return d.up_count - (typeof d.down_count === 'number' ? d.down_count : 0);
+          if (typeof d.value === 'number') return d.value;
+          return null;
+        }
+        function counterRead(name) {
+          return fetch(COUNTER_BASE + encodeURIComponent(name), { method: 'GET' })
+            .then(function (r) {
+              if (!r.ok) throw new Error('counter read failed');
+              return r.json();
+            })
+            .then(counterValue)
+            .catch(function () { return null; });
+        }
+        function trackVisit() {
+          try {
+            if (sessionStorage.getItem('ft_visit_counted')) return;
+            sessionStorage.setItem('ft_visit_counted', '1');
+            counterHit('visits');
+            counterHit('visits_' + todayKey());
+            var ref = document.referrer || '';
+            if (ref.indexOf('instagram.com') !== -1) {
+              counterHit('visits_instagram');
+            }
+          } catch (e) {
+            // sessionStorage unavailable (e.g. private mode) — count the visit once for this load.
+            counterHit('visits');
+            counterHit('visits_' + todayKey());
+            var ref2 = document.referrer || '';
+            if (ref2.indexOf('instagram.com') !== -1) counterHit('visits_instagram');
+          }
+        }
+        function trackLoggerOnce() {
+          // Count this device as a "logged a meal today" person only once
+          // per day, no matter how many meals it logs that day.
+          var dayK = todayKey();
+          try {
+            var flag = 'logged_' + dayK;
+            if (localStorage.getItem(flag)) return;
+            localStorage.setItem(flag, '1');
+            counterHit('loggers_' + dayK);
+          } catch (e) {
+            counterHit('loggers_' + dayK);
+          }
+        }
+        function loadTrackerStats() {
+          var status = document.getElementById('statsStatus');
+          Promise.all([
+            counterRead('visits'),
+            counterRead('meals_logged'),
+            counterRead('photos_uploaded'),
+            counterRead('visits_instagram')
+          ]).then(function (vals) {
+            function show(id, v) { document.getElementById(id).textContent = (v == null ? '—' : fmt(v)); }
+            show('statVisits', vals[0]);
+            show('statMeals', vals[1]);
+            show('statPhotos', vals[2]);
+            show('statInstagram', vals[3]);
+            if (status) {
+              var anyMissing = vals.some(function (v) { return v == null; });
+              status.textContent = anyMissing
+                ? 'Some totals are unavailable right now — they fill in as the counters are used.'
+                : 'Totals update as people use the tracker.';
+            }
+          }).catch(function () {
+            if (status) status.textContent = 'Totals are unavailable right now.';
+          });
+        }
+        function loadTodayActivity() {
+          var status = document.getElementById('todayStatus');
+          var tbody = document.getElementById('todayTableBody');
+          var dateLabel = document.getElementById('todayDateLabel');
+          // Last 7 days, newest first (today at the top).
+          var keys = [];
+          for (var i = 0; i < 7; i++) keys.push(addDays(todayKey(), -i));
+          if (dateLabel) {
+            dateLabel.textContent = parseKey(todayKey()).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+          }
+          var reads = [];
+          keys.forEach(function (k) {
+            reads.push(counterRead('visits_' + k));
+            reads.push(counterRead('loggers_' + k));
+            reads.push(counterRead('meals_' + k));
+            reads.push(counterRead('photos_' + k));
+          });
+          Promise.all(reads).then(function (vals) {
+            function cell(v) { return v == null ? '—' : fmt(v); }
+            // Today's headline numbers are the first day's four values.
+            document.getElementById('todayVisits').textContent = cell(vals[0]);
+            document.getElementById('todayLoggers').textContent = cell(vals[1]);
+            document.getElementById('todayMeals').textContent = cell(vals[2]);
+            document.getElementById('todayPhotos').textContent = cell(vals[3]);
+            if (tbody) {
+              var html = '';
+              keys.forEach(function (k, idx) {
+                var base = idx * 4;
+                var dt = parseKey(k);
+                var label = dt.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+                var isToday = idx === 0;
+                html += '<tr' + (isToday ? ' class="istoday"' : '') + '><td>' + esc(label) +
+                  (isToday ? '<span class="todaytag">Today</span>' : '') + '</td>' +
+                  '<td>' + cell(vals[base]) + '</td>' +
+                  '<td>' + cell(vals[base + 1]) + '</td>' +
+                  '<td>' + cell(vals[base + 2]) + '</td>' +
+                  '<td>' + cell(vals[base + 3]) + '</td></tr>';
+              });
+              tbody.innerHTML = html;
+            }
+            if (status) {
+              var anyMissing = vals.some(function (v) { return v == null; });
+              status.textContent = anyMissing
+                ? 'Some counts are unavailable right now — they fill in as the counters are used.'
+                : 'Counts update as people use the tracker.';
+            }
+          }).catch(function () {
+            if (status) status.textContent = 'Today’s activity is unavailable right now.';
+          });
+        }
+
+        var KEY = 'foodTrackerPublic.v1';
+        var DEFAULT_TARGETS = { cal: 2000, protein: 100, carbs: 250, fiber: 28, fat: 65, chol: 300, sodium: 2300 };
+        var NUTRIENTS = [
+          { key: 'protein', label: 'Protein', unit: 'g', limit: false },
+          { key: 'carbs', label: 'Carbs', unit: 'g', limit: false },
+          { key: 'fiber', label: 'Fiber', unit: 'g', limit: false },
+          { key: 'fat', label: 'Fat', unit: 'g', limit: false },
+          { key: 'chol', label: 'Cholesterol', unit: 'mg', limit: true },
+          { key: 'sodium', label: 'Sodium', unit: 'mg', limit: true }
+        ];
+
+        function pad(n) { return (n < 10 ? '0' : '') + n; }
+        function dateKey(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+        function parseKey(k) { var p = k.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+        function todayKey() { return dateKey(new Date()); }
+        function addDays(k, n) { var d = parseKey(k); d.setDate(d.getDate() + n); return dateKey(d); }
+        function fmt(n) { return Math.round(n).toLocaleString('en-US'); }
+        function fmt1(n) { return (Math.round(n * 10) / 10).toLocaleString('en-US'); }
+        function num(v) { var n = parseFloat(v); return isNaN(n) || n < 0 ? 0 : n; }
+        function esc(s) {
+          return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+          });
+        }
+
+        /* ---------- State ---------- */
+        var state = load();
+        var selected = todayKey();
+        var editingId = null;
+        var pendingPhoto = null; // data URL string, '' = removed, null = unchanged/none
+        var ratingValue = 0;
+
+        function blankDay() { return { meals: [], steps: 0, burned: 0, weight: null }; }
+        function load() {
+          try {
+            var raw = localStorage.getItem(KEY);
+            if (!raw) return { targets: Object.assign({}, DEFAULT_TARGETS), days: {} };
+            var s = JSON.parse(raw);
+            if (!s || typeof s !== 'object') throw new Error('bad');
+            s.targets = Object.assign({}, DEFAULT_TARGETS, s.targets || {});
+            s.days = s.days || {};
+            return s;
+          } catch (e) {
+            return { targets: Object.assign({}, DEFAULT_TARGETS), days: {} };
+          }
+        }
+        function save() {
+          try {
+            localStorage.setItem(KEY, JSON.stringify(state));
+            return true;
+          } catch (e) {
+            toast('Storage is full — try removing a photo or two.');
+            return false;
+          }
+        }
+        function day(k) {
+          if (!state.days[k]) state.days[k] = blankDay();
+          var d = state.days[k];
+          if (!Array.isArray(d.meals)) d.meals = [];
+          return d;
+        }
+        function totals(k) {
+          var t = { cal: 0, protein: 0, carbs: 0, fiber: 0, fat: 0, chol: 0, sodium: 0 };
+          day(k).meals.forEach(function (m) {
+            NUTRIENTS.concat([{ key: 'cal' }]).forEach(function (n) { t[n.key] += num(m[n.key]); });
+          });
+          return t;
+        }
+
+        /* ---------- Toast ---------- */
+        var toastEl = document.getElementById('toast');
+        var toastTimer = null;
+        function toast(msg) {
+          toastEl.textContent = msg;
+          toastEl.classList.add('show');
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 2400);
+        }
+
+        /* ---------- Rating control ---------- */
+        var ratingRow = document.getElementById('ratingRow');
+        for (var r = 1; r <= 10; r++) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = r;
+          b.setAttribute('aria-pressed', 'false');
+          b.setAttribute('aria-label', 'Rate ' + r + ' out of 10');
+          b.dataset.value = r;
+          ratingRow.appendChild(b);
+        }
+        ratingRow.addEventListener('click', function (e) {
+          var btn = e.target.closest('button');
+          if (!btn) return;
+          var v = +btn.dataset.value;
+          ratingValue = (ratingValue === v) ? 0 : v;
+          paintRating();
+        });
+        function paintRating() {
+          var btns = ratingRow.querySelectorAll('button');
+          btns.forEach(function (btn) {
+            btn.setAttribute('aria-pressed', (+btn.dataset.value === ratingValue) ? 'true' : 'false');
+          });
+        }
+
+        /* ---------- Photo handling ---------- */
+        var photoInput = document.getElementById('photoInput');
+        var photoPreview = document.getElementById('photoPreview');
+        var removePhotoBtn = document.getElementById('removePhoto');
+        photoInput.addEventListener('change', function () {
+          var file = photoInput.files && photoInput.files[0];
+          if (!file) return;
+          if (!/^image\//.test(file.type)) { toast('That file is not an image.'); return; }
+          var reader = new FileReader();
+          reader.onload = function () {
+            var img = new Image();
+            img.onload = function () {
+              var max = 900;
+              var w = img.naturalWidth, h = img.naturalHeight;
+              var scale = Math.min(1, max / Math.max(w, h));
+              var cw = Math.max(1, Math.round(w * scale)), ch = Math.max(1, Math.round(h * scale));
+              var canvas = document.createElement('canvas');
+              canvas.width = cw; canvas.height = ch;
+              canvas.getContext('2d').drawImage(img, 0, 0, cw, ch);
+              try {
+                pendingPhoto = canvas.toDataURL('image/jpeg', 0.78);
+              } catch (e) {
+                pendingPhoto = reader.result;
+              }
+              showPhotoPreview();
+            };
+            img.onerror = function () { toast('Could not read that photo.'); };
+            img.src = reader.result;
+          };
+          reader.readAsDataURL(file);
+        });
+        function showPhotoPreview() {
+          var hasPhoto = !!pendingPhoto || (photoPreview.getAttribute('src') && !photoPreview.hidden && pendingPhoto === null);
+          if (pendingPhoto) {
+            photoPreview.src = pendingPhoto;
+            photoPreview.hidden = false;
+            removePhotoBtn.hidden = false;
+          } else if (pendingPhoto === '') {
+            photoPreview.removeAttribute('src');
+            photoPreview.hidden = true;
+            removePhotoBtn.hidden = true;
+          }
+          var effHas = !!pendingPhoto;
+          var btn = document.getElementById('aiEstimateBtn');
+          var slot = document.getElementById('adSlot');
+          if (btn) btn.disabled = !effHas;
+          if (slot) slot.hidden = !effHas;
+          var st = document.getElementById('aiStatus');
+          if (st && effHas && !st.dataset.touched) st.textContent = 'Photo ready — tap Estimate to fill in the macros.';
+          if (st && !effHas) { st.textContent = 'Add a photo first, then tap Estimate.'; st.className = 'aistatus'; delete st.dataset.touched; }
+        }
+
+        /* ---------- Serverless AI estimate ---------- */
+        var AI_KEY = 'foodTrackerPublic.aiEndpoint';
+        function getAiEndpoint() { try { return (localStorage.getItem(AI_KEY) || '').trim(); } catch (e) { return ''; } }
+        function paintEndpoint() {
+          var inp = document.getElementById('aiEndpoint');
+          var st = document.getElementById('aiEndpointStatus');
+          if (!inp) return;
+          var url = getAiEndpoint();
+          if (url && !inp.value) inp.value = url;
+          if (st) st.textContent = url ? 'Connected: ' + url + ' — the Estimate button will send photos there.' : 'Not connected yet — until you paste a URL here, the Estimate button will remind you to finish setup and you type numbers by hand.';
+        }
+        var epSave = document.getElementById('aiEndpointSave');
+        if (epSave) epSave.addEventListener('click', function () {
+          var v = (document.getElementById('aiEndpoint').value || '').trim();
+          try { if (v) localStorage.setItem(AI_KEY, v); else localStorage.removeItem(AI_KEY); } catch (e) {}
+          paintEndpoint();
+          toast(v ? 'Serverless helper connected.' : 'Serverless helper cleared.');
+        });
+        var aiBtn = document.getElementById('aiEstimateBtn');
+        if (aiBtn) aiBtn.addEventListener('click', function () {
+          var st = document.getElementById('aiStatus');
+          function setStatus(msg, cls) { if (st) { st.textContent = msg; st.className = 'aistatus' + (cls ? ' ' + cls : ''); st.dataset.touched = '1'; } }
+          if (!pendingPhoto) { setStatus('Add a photo first, then tap Estimate.', 'err'); return; }
+          var url = getAiEndpoint();
+          if (!url) {
+            setStatus('No serverless helper connected yet. Paste your function URL in “Photo AI — serverless setup” below, then try again. For now, type the numbers by hand.', 'err');
+            var setup = document.getElementById('aiEndpoint');
+            if (setup) setup.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            return;
+          }
+          aiBtn.disabled = true;
+          aiBtn.textContent = 'Looking at your photo…';
+          setStatus('Sending photo to the AI…');
+          fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ image: pendingPhoto }) })
+            .then(function (r) { if (!r.ok) throw new Error('Helper returned ' + r.status); return r.json(); })
+            .then(function (d) {
+              if (d.name) document.getElementById('fName').value = String(d.name).slice(0, 80);
+              if (d.cal != null) document.getElementById('fCal').value = Math.round(num(d.cal));
+              if (d.protein != null) document.getElementById('fProtein').value = num(d.protein);
+              if (d.carbs != null) document.getElementById('fCarbs').value = num(d.carbs);
+              if (d.fiber != null) document.getElementById('fFiber').value = num(d.fiber);
+              if (d.fat != null) document.getElementById('fFat').value = num(d.fat);
+              if (d.chol != null) document.getElementById('fChol').value = Math.round(num(d.chol));
+              if (d.sodium != null) document.getElementById('fSodium').value = Math.round(num(d.sodium));
+              try { counterHit('ai_estimates'); counterHit('ai_estimates_' + todayKey()); } catch (e) {}
+              setStatus('AI estimate filled in — check the numbers, fix anything that looks off, then Save meal.', 'ok');
+            })
+            .catch(function () { setStatus('The helper didn\'t answer. Check the URL is correct and the function is deployed, then try again — or type the numbers by hand.', 'err'); })
+            .then(function () { aiBtn.disabled = !pendingPhoto ? true : false; aiBtn.textContent = 'Estimate macros from photo'; });
+        });
+
+        /* ---------- Break-even calculator ---------- */
+        function paintCalc() {
+          var uEl = document.getElementById('calcUsers'), mEl = document.getElementById('calcMeals');
+          if (!uEl || !mEl) return;
+          var u = +uEl.value, m = +mEl.value;
+          document.getElementById('calcUsersOut').textContent = fmt(u);
+          document.getElementById('calcMealsOut').textContent = m;
+          var photos = u * m * 30;
+          var cost = photos / 1000 * 2, ads = photos / 1000 * 2.5, net = ads - cost;
+          document.getElementById('calcPhotos').textContent = fmt(photos);
+          document.getElementById('calcCost').textContent = '$' + fmt(Math.round(cost));
+          document.getElementById('calcAds').textContent = '$' + fmt(Math.round(ads));
+          var netEl = document.getElementById('calcNet');
+          netEl.textContent = (net >= 0 ? '+$' : '-$') + fmt(Math.round(Math.abs(net)));
+        }
+        ['calcUsers', 'calcMeals'].forEach(function (id) { var el = document.getElementById(id); if (el) el.addEventListener('input', paintCalc); });
+        removePhotoBtn.addEventListener('click', function () {
+          pendingPhoto = '';
+          photoInput.value = '';
+          showPhotoPreview();
+        });
+
+        /* ---------- Meal form ---------- */
+        var mealForm = document.getElementById('mealForm');
+        var addMealBtn = document.getElementById('addMealBtn');
+        var mealSaveBtn = document.getElementById('mealSaveBtn');
+        function openForm() {
+          mealForm.hidden = false;
+          addMealBtn.hidden = true;
+          document.getElementById('fName').focus();
+        }
+        function closeForm() {
+          mealForm.hidden = true;
+          addMealBtn.hidden = false;
+          editingId = null;
+          pendingPhoto = null;
+          ratingValue = 0;
+          paintRating();
+          mealForm.reset();
+          photoInput.value = '';
+          showPhotoPreview();
+          mealSaveBtn.textContent = 'Save meal';
+        }
+        addMealBtn.addEventListener('click', function () {
+          editingId = null;
+          pendingPhoto = null;
+          ratingValue = 0;
+          paintRating();
+          mealForm.reset();
+          photoInput.value = '';
+          showPhotoPreview();
+          mealSaveBtn.textContent = 'Save meal';
+          openForm();
+        });
+        document.getElementById('mealCancelBtn').addEventListener('click', closeForm);
+
+        mealForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var name = document.getElementById('fName').value.trim();
+          var cal = num(document.getElementById('fCal').value);
+          if (!name && cal === 0) {
+            toast('Give the meal a name or at least its calories.');
+            document.getElementById('fName').focus();
+            return;
+          }
+          var d = day(selected);
+          var meal = {
+            id: editingId || ('m' + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36)),
+            name: name || 'Meal',
+            slot: document.getElementById('fSlot').value,
+            cal: cal,
+            protein: num(document.getElementById('fProtein').value),
+            carbs: num(document.getElementById('fCarbs').value),
+            fiber: num(document.getElementById('fFiber').value),
+            fat: num(document.getElementById('fFat').value),
+            chol: num(document.getElementById('fChol').value),
+            sodium: num(document.getElementById('fSodium').value),
+            rating: ratingValue || null,
+            note: document.getElementById('fNote').value.trim(),
+            photo: null
+          };
+          if (editingId) {
+            var old = null;
+            for (var i = 0; i < d.meals.length; i++) if (d.meals[i].id === editingId) old = d.meals[i];
+            meal.photo = pendingPhoto === null ? (old ? old.photo : null) : (pendingPhoto || null);
+            d.meals = d.meals.map(function (m) { return m.id === editingId ? meal : m; });
+            toast('Meal updated.');
+          } else {
+            meal.photo = pendingPhoto || null;
+            d.meals.push(meal);
+            toast('Meal logged.');
+          }
+          var wasNewMeal = !editingId;
+          var hadNewPhoto = !!pendingPhoto;
+          if (!save()) {
+            // If storage failed (usually a big photo), retry without the photo.
+            meal.photo = null;
+            save();
+          }
+          // Anonymous aggregate counters — a new meal counts once; a newly
+          // added photo (on a new meal or replacing one while editing) counts once.
+          // Per-day counters are incremented alongside the all-time ones.
+          if (wasNewMeal) {
+            counterHit('meals_logged');
+            counterHit('meals_' + todayKey());
+            trackLoggerOnce();
+          }
+          if (hadNewPhoto) {
+            counterHit('photos_uploaded');
+            counterHit('photos_' + todayKey());
+          }
+          closeForm();
+          render();
+          // Refresh the displayed totals shortly after so the new counts show.
+          setTimeout(loadTrackerStats, 1500);
+          setTimeout(loadTodayActivity, 1500);
+        });
+
+        function startEdit(id) {
+          var d = day(selected);
+          var m = null;
+          d.meals.forEach(function (x) { if (x.id === id) m = x; });
+          if (!m) return;
+          editingId = id;
+          document.getElementById('fName').value = m.name || '';
+          document.getElementById('fSlot').value = m.slot || 'Lunch';
+          document.getElementById('fCal').value = m.cal || '';
+          document.getElementById('fProtein').value = m.protein || '';
+          document.getElementById('fCarbs').value = m.carbs || '';
+          document.getElementById('fFiber').value = m.fiber || '';
+          document.getElementById('fFat').value = m.fat || '';
+          document.getElementById('fChol').value = m.chol || '';
+          document.getElementById('fSodium').value = m.sodium || '';
+          document.getElementById('fNote').value = m.note || '';
+          ratingValue = m.rating || 0;
+          paintRating();
+          pendingPhoto = null;
+          if (m.photo) {
+            photoPreview.src = m.photo;
+            photoPreview.hidden = false;
+            removePhotoBtn.hidden = false;
+            var slot2 = document.getElementById('adSlot');
+            if (slot2) slot2.hidden = false;
+          } else {
+            showPhotoPreview();
+          }
+          mealSaveBtn.textContent = 'Save changes';
+          openForm();
+          mealForm.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        /* ---------- Meal list actions (delegated) ---------- */
+        var mealList = document.getElementById('mealList');
+        mealList.addEventListener('click', function (e) {
+          var btn = e.target.closest('button[data-act]');
+          if (!btn) return;
+          var id = btn.dataset.id;
+          if (btn.dataset.act === 'edit') startEdit(id);
+          if (btn.dataset.act === 'del') {
+            var d = day(selected);
+            d.meals = d.meals.filter(function (m) { return m.id !== id; });
+            save();
+            if (editingId === id) closeForm();
+            render();
+            toast('Meal deleted.');
+          }
+        });
+
+        /* ---------- Activity & weight ---------- */
+        document.getElementById('activitySave').addEventListener('click', function () {
+          var d = day(selected);
+          d.steps = num(document.getElementById('aSteps').value);
+          d.burned = num(document.getElementById('aBurned').value);
+          save();
+          render();
+          toast('Activity saved.');
+        });
+        document.getElementById('weightSave').addEventListener('click', function () {
+          var v = parseFloat(document.getElementById('wInput').value);
+          if (isNaN(v) || v <= 0) { toast('Enter a weight first.'); return; }
+          day(selected).weight = Math.round(v * 10) / 10;
+          save();
+          render();
+          toast('Weight saved.');
+        });
+
+        /* ---------- Targets ---------- */
+        var targetsForm = document.getElementById('targetsForm');
+        function fillTargets() {
+          var t = state.targets;
+          document.getElementById('tCal').value = t.cal;
+          document.getElementById('tProtein').value = t.protein;
+          document.getElementById('tCarbs').value = t.carbs;
+          document.getElementById('tFiber').value = t.fiber;
+          document.getElementById('tFat').value = t.fat;
+          document.getElementById('tChol').value = t.chol;
+          document.getElementById('tSodium').value = t.sodium;
+        }
+        targetsForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          state.targets = {
+            cal: num(document.getElementById('tCal').value) || DEFAULT_TARGETS.cal,
+            protein: num(document.getElementById('tProtein').value),
+            carbs: num(document.getElementById('tCarbs').value),
+            fiber: num(document.getElementById('tFiber').value),
+            fat: num(document.getElementById('tFat').value),
+            chol: num(document.getElementById('tChol').value),
+            sodium: num(document.getElementById('tSodium').value)
+          };
+          save();
+          render();
+          toast('Targets saved.');
+        });
+        document.getElementById('targetsReset').addEventListener('click', function () {
+          state.targets = Object.assign({}, DEFAULT_TARGETS);
+          fillTargets();
+          save();
+          render();
+          toast('Targets reset to defaults.');
+        });
+
+        /* ---------- Clear data ---------- */
+        var clearBtn = document.getElementById('clearBtn');
+        var clearArmed = false, clearTimer = null;
+        clearBtn.addEventListener('click', function () {
+          if (!clearArmed) {
+            clearArmed = true;
+            clearBtn.classList.add('armed');
+            clearBtn.textContent = 'Tap again to erase everything';
+            clearTimer = setTimeout(function () {
+              clearArmed = false;
+              clearBtn.classList.remove('armed');
+              clearBtn.textContent = 'Clear all my data';
+            }, 4000);
+            return;
+          }
+          clearTimeout(clearTimer);
+          clearArmed = false;
+          clearBtn.classList.remove('armed');
+          clearBtn.textContent = 'Clear all my data';
+          try { localStorage.removeItem(KEY); } catch (e) {}
+          state = { targets: Object.assign({}, DEFAULT_TARGETS), days: {} };
+          selected = todayKey();
+          closeForm();
+          fillTargets();
+          render();
+          toast('All data cleared.');
+        });
+
+        /* ---------- Date nav ---------- */
+        document.getElementById('prevDay').addEventListener('click', function () { selected = addDays(selected, -1); closeForm(); render(); });
+        document.getElementById('nextDay').addEventListener('click', function () { selected = addDays(selected, 1); closeForm(); render(); });
+        document.getElementById('todayBtn').addEventListener('click', function () { selected = todayKey(); closeForm(); render(); });
+
+        /* ---------- Rendering ---------- */
+        function barHTML(value, target, limit) {
+          var pct = target > 0 ? Math.min(100, (value / target) * 100) : (value > 0 ? 100 : 0);
+          var over = limit ? value > target : value > target;
+          return { pct: pct, over: over && target > 0 };
+        }
+        function renderSummary() {
+          var t = totals(selected);
+          var tg = state.targets;
+          var d = day(selected);
+          document.getElementById('calEaten').textContent = fmt(t.cal);
+          var meta = document.getElementById('calMeta');
+          if (t.cal <= tg.cal) {
+            meta.innerHTML = 'of <strong>' + fmt(tg.cal) + '</strong> target · <strong>' + fmt(tg.cal - t.cal) + '</strong> left';
+          } else {
+            meta.innerHTML = 'of <strong>' + fmt(tg.cal) + '</strong> target · <span class="over">' + fmt(t.cal - tg.cal) + ' over</span>';
+          }
+          var cb = barHTML(t.cal, tg.cal, false);
+          var bar = document.getElementById('calBar');
+          bar.style.width = cb.pct + '%';
+          bar.className = cb.over ? 'over' : '';
+          document.getElementById('calBurned').textContent = fmt(d.burned || 0);
+          document.getElementById('calNet').textContent = fmt(t.cal - (d.burned || 0));
+          document.getElementById('stepsOut').textContent = fmt(d.steps || 0);
+
+          var html = '';
+          NUTRIENTS.forEach(function (n) {
+            var v = t[n.key], target = tg[n.key];
+            var b = barHTML(v, target, n.limit);
+            var valTxt;
+            if (n.limit) {
+              valTxt = fmt(v) + ' / under ' + fmt(target) + n.unit + (b.over ? ' · <span class="over">over limit</span>' : '');
+            } else {
+              valTxt = fmt1(v) + ' / ' + fmt(target) + n.unit + (b.over ? ' · <span class="over">over</span>' : '');
+            }
+            html += '<div class="macro"><div class="mrow"><span class="mname">' + n.label + '</span>' +
+              '<span class="mval">' + valTxt + '</span></div>' +
+              '<div class="bar"><div style="width:' + b.pct + '%" class="' + (b.over ? 'over' : '') + '"></div></div></div>';
+          });
+          document.getElementById('macroList').innerHTML = html;
+        }
+
+        function renderMeals() {
+          var d = day(selected);
+          var empty = document.getElementById('mealEmpty');
+          document.getElementById('mealCount').textContent = d.meals.length ? d.meals.length + (d.meals.length === 1 ? ' meal' : ' meals') : '';
+          empty.style.display = d.meals.length ? 'none' : 'block';
+          var html = '';
+          d.meals.forEach(function (m) {
+            var bits = [];
+            if (m.protein) bits.push(fmt1(m.protein) + 'g protein');
+            if (m.carbs) bits.push(fmt1(m.carbs) + 'g carbs');
+            if (m.fiber) bits.push(fmt1(m.fiber) + 'g fiber');
+            if (m.fat) bits.push(fmt1(m.fat) + 'g fat');
+            if (m.chol) bits.push(fmt(m.chol) + 'mg chol');
+            if (m.sodium) bits.push(fmt(m.sodium) + 'mg sodium');
+            html += '<li class="meal">' +
+              (m.photo ? '<img class="thumb" src="' + m.photo + '" alt="Photo of ' + esc(m.name) + '" />' : '') +
+              '<div class="mbody"><div class="mtop"><span class="mname2">' + esc(m.name) + '</span>' +
+              '<span class="mkcal">' + fmt(m.cal) + ' cal</span></div>' +
+              '<div><span class="mslot">' + esc(m.slot || '') + '</span>' +
+              (m.rating ? ' &nbsp;<span class="stars">' + m.rating + '/10</span>' : '') + '</div>' +
+              (bits.length ? '<div class="mdetail">' + bits.join(' · ') + '</div>' : '') +
+              (m.note ? '<div class="mnote">' + esc(m.note) + '</div>' : '') +
+              '<div class="mactions"><button type="button" class="mini" data-act="edit" data-id="' + m.id + '">Edit</button>' +
+              '<button type="button" class="mini danger" data-act="del" data-id="' + m.id + '">Delete</button></div>' +
+              '</div></li>';
+          });
+          mealList.innerHTML = html;
+        }
+
+        function renderActivityWeight() {
+          var d = day(selected);
+          document.getElementById('aSteps').value = d.steps ? d.steps : '';
+          document.getElementById('aBurned').value = d.burned ? d.burned : '';
+          document.getElementById('wInput').value = (d.weight != null) ? d.weight : '';
+
+          // Recent weights across all days, newest first
+          var entries = Object.keys(state.days)
+            .filter(function (k) { return state.days[k] && state.days[k].weight != null; })
+            .sort()
+            .map(function (k) { return { k: k, w: state.days[k].weight }; });
+          var list = document.getElementById('weightList');
+          var emptyEl = document.getElementById('weightEmpty');
+          var spark = document.getElementById('weightSpark');
+          if (!entries.length) {
+            list.innerHTML = '';
+            emptyEl.style.display = 'block';
+            spark.hidden = true;
+            return;
+          }
+          emptyEl.style.display = 'none';
+          var recent = entries.slice(-8).reverse();
+          list.innerHTML = recent.map(function (e) {
+            var dt = parseKey(e.k);
+            var label = dt.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+            return '<li><span class="wd">' + label + '</span><b>' + fmt1(e.w) + ' lb</b></li>';
+          }).join('');
+
+          if (entries.length >= 2) {
+            var pts = entries.slice(-14);
+            var ws = pts.map(function (e) { return e.w; });
+            var min = Math.min.apply(null, ws), max = Math.max.apply(null, ws);
+            if (max - min < 2) { var mid = (max + min) / 2; min = mid - 1; max = mid + 1; }
+            var coords = pts.map(function (e, i) {
+              var x = pts.length === 1 ? 150 : (i / (pts.length - 1)) * 292 + 4;
+              var y = 56 - ((e.w - min) / (max - min)) * 48;
+              return x.toFixed(1) + ',' + y.toFixed(1);
+            }).join(' ');
+            spark.innerHTML = '<polyline points="' + coords + '" fill="none" stroke="var(--green)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>' +
+              pts.map(function (e, i) {
+                var x = pts.length === 1 ? 150 : (i / (pts.length - 1)) * 292 + 4;
+                var y = 56 - ((e.w - min) / (max - min)) * 48;
+                return '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="3" fill="var(--green)"/>';
+              }).join('');
+            spark.hidden = false;
+          } else {
+            spark.hidden = true;
+          }
+        }
+
+        function renderWeek() {
+          var wrap = document.getElementById('weekList');
+          var tg = state.targets;
+          var html = '';
+          var sum = 0, loggedDays = 0;
+          for (var i = 6; i >= 0; i--) {
+            var k = addDays(todayKey(), -i);
+            var t = totals(k);
+            var d = day(k);
+            var pct = tg.cal > 0 ? Math.min(100, (t.cal / tg.cal) * 100) : 0;
+            var over = tg.cal > 0 && t.cal > tg.cal;
+            var dt = parseKey(k);
+            var dname = i === 0 ? 'Today' : dt.toLocaleDateString('en-US', { weekday: 'short' });
+            var dsub = dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+            var meta = [];
+            if (d.meals.length) meta.push(d.meals.length + (d.meals.length === 1 ? ' meal' : ' meals'));
+            if (d.weight != null) meta.push(fmt1(d.weight) + ' lb');
+            if (d.steps) meta.push(fmt(d.steps) + ' steps');
+            sum += t.cal;
+            if (d.meals.length) loggedDays++;
+            html += '<button type="button" class="dayrow' + (k === selected ? ' sel' : '') + '" data-day="' + k + '">' +
+              '<span class="dname">' + dname + '<span>' + dsub + '</span></span>' +
+              '<span class="dbar"><div style="width:' + pct + '%" class="' + (over ? 'over' : '') + '"></div></span>' +
+              '<span class="dkcal">' + fmt(t.cal) + ' cal<span>' + (meta.length ? meta.join(' · ') : 'nothing logged') + '</span></span>' +
+              '</button>';
+          }
+          wrap.innerHTML = html;
+          var avgEl = document.getElementById('weekAvg');
+          if (loggedDays) {
+            avgEl.innerHTML = 'Average on days you logged: <b>' + fmt(sum / loggedDays) + ' cal</b> across ' + loggedDays + (loggedDays === 1 ? ' day' : ' days') + '.';
+          } else {
+            avgEl.textContent = 'No meals logged in the last 7 days yet.';
+          }
+        }
+
+        function renderDate() {
+          var dt = parseKey(selected);
+          var isToday = selected === todayKey();
+          document.getElementById('dayName').textContent = isToday ? 'Today' : dt.toLocaleDateString('en-US', { weekday: 'long' });
+          document.getElementById('dayDate').textContent = dt.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+          document.getElementById('todayBtn').hidden = isToday;
+        }
+
+        function render() {
+          renderDate();
+          renderSummary();
+          renderMeals();
+          renderActivityWeight();
+          renderWeek();
+        }
+
+        document.getElementById('weekList').addEventListener('click', function (e) {
+          var btn = e.target.closest('button[data-day]');
+          if (!btn) return;
+          selected = btn.dataset.day;
+          closeForm();
+          render();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        fillTargets();
+        paintEndpoint();
+        paintCalc();
+        render();
+        trackVisit();
+        loadTrackerStats();
+        loadTodayActivity();
+        // Re-read once the visit increment has landed so the totals include it.
+        setTimeout(loadTrackerStats, 1800);
+        setTimeout(loadTodayActivity, 1800);
+      })();
+    </script>
+  </body>
+</html>
